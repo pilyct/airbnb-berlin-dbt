@@ -1,0 +1,57 @@
+# Name shown in the "Checks" tab of a pull request
+name: dbt CI
+
+# WHEN it runs
+on:
+  pull_request:            # every PR (any target branch)
+  push:
+    branches: [main]       # and after merging, to confirm main is still green
+  workflow_dispatch:       # adds a "Run workflow" button for manual runs
+
+# WHAT runs
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest     # fresh Linux VM, empty every time
+    timeout-minutes: 20        # kill it if something hangs
+
+    steps:
+      # 1. Get the repo's code onto the VM
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      # 2. Install Python (same version as local; cache: pip reuses downloaded packages)
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      # 3. Install dbt + duckdb (only requirements.txt, not the dev tools)
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # 4. profiles.yml is gitignored, so create it from the template
+      - name: Create dbt profile
+        run: cp profiles.yml.example profiles.yml
+
+      # 5. Download the raw data (same commands as the README)
+      - name: Download Inside Airbnb data
+        env:
+          D: https://data.insideairbnb.com/germany/be/berlin/2026-09-19
+        run: |
+          mkdir -p data/raw
+          curl -fL -o data/raw/listings.csv.gz    $D/data/listings.csv.gz
+          curl -fL -o data/raw/reviews.csv.gz     $D/data/reviews.csv.gz
+          curl -fL -o data/raw/neighbourhoods.csv $D/visualisations/neighbourhoods.csv
+
+      # 6. Load the files into the raw schema of a new DuckDB file
+      - name: Load raw data
+        run: python scripts/load_raw.py
+
+      # 7. Sanity check: can dbt find the profile and open the database?
+      - name: dbt debug
+        run: dbt debug
+
+      # 8. The real check: build every model and run every test
+      - name: dbt build
+        run: dbt build
