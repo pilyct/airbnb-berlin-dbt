@@ -22,13 +22,13 @@ jobs:
       # 1. Get the repo's code onto the VM
       #    (no later step uses git, so don't leave the token in .git/config)
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       # 2. Install Python (same version as local; cache: pip reuses downloaded packages)
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
