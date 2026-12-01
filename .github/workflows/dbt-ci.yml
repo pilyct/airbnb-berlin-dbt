@@ -1,0 +1,81 @@
+# Name shown in the "Checks" tab of a pull request
+name: dbt CI
+
+# WHEN it runs
+on:
+  pull_request:            # every PR (any target branch)
+  push:
+    branches: [main]       # and after merging, to confirm main is still green
+  workflow_dispatch:       # adds a "Run workflow" button for manual runs
+
+# Least privilege: the job only needs to read the repo
+permissions:
+  contents: read
+
+# WHAT runs
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest     # fresh Linux VM, empty every time
+    timeout-minutes: 20        # kill it if something hangs
+
+    steps:
+      # 1. Get the repo's code onto the VM
+      #    (no later step uses git, so don't leave the token in .git/config)
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # 2. Install Python (same version as local; cache: pip reuses downloaded packages)
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      # 3. Install dbt + duckdb (only requirements.txt, not the dev tools)
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # 4. profiles.yml is gitignored, so create it from the template
+      - name: Create dbt profile
+        run: cp profiles.yml.example profiles.yml
+
+      # 5. Download the raw data (same files as the README).
+      #    --retry retries temporary failures (timeouts, 429, 5xx) before giving up.
+      #    The HTTP status then decides the message: Inside Airbnb answers 403
+      #    (not 404) for files that do not exist, so 403/404 = scrape removed,
+      #    anything else = temporary problem. ::error:: lines show as red
+      #    annotations on the PR summary.
+      - name: Download Inside Airbnb data
+        env:
+          D: https://data.insideairbnb.com/germany/be/berlin/2026-09-19
+        run: |
+          mkdir -p data/raw
+          for f in data/listings.csv.gz data/reviews.csv.gz visualisations/neighbourhoods.csv; do
+            url="$D/$f"
+            # || true: keep going on network errors so we can report them (code 000)
+            code=$(curl -sSL --retry 3 --retry-delay 5 \
+              -o "data/raw/$(basename "$f")" -w '%{http_code}' "$url") || true
+            case "$code" in
+              200) echo "downloaded $f" ;;
+              403|404)
+                echo "::error title=Source data removed::$url returned HTTP $code. Inside Airbnb no longer hosts this scrape: bump the scrape date."
+                exit 1 ;;
+              *)
+                echo "::error title=Download failed::$url returned HTTP $code after retries (000 = no response). Likely temporary: re-run the job."
+                exit 1 ;;
+            esac
+          done
+
+      # 6. Load the files into the raw schema of a new DuckDB file
+      - name: Load raw data
+        run: python scripts/load_raw.py
+
+      # 7. Sanity check: can dbt find the profile and open the database?
+      - name: dbt debug
+        run: dbt debug
+
+      # 8. The real check: build every model and run every test
+      - name: dbt build
+        run: dbt build
