@@ -6,7 +6,7 @@
 
 An end-to-end analytics engineering project built on public data from [Inside Airbnb](https://insideairbnb.com/get-the-data/) (Berlin scrape of 2026-09-19, licensed [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/)). It turns the raw listing files into tested, documented tables that answer two questions: **who supplies short-term rentals in each Berlin district, and how many listings show a valid Berlin registration number?**
 
-> **Status:** ingestion, staging and the first mart are done and tested. The second mart is built and is getting its tests and documentation. See [Roadmap](#roadmap).
+> **Status:** ingestion, staging and both marts are done, documented and tested. See [Roadmap](#roadmap) for next steps.
 
 ---
 
@@ -103,6 +103,10 @@ flowchart LR
 | `assert_host_concentration_unique_grain` | Duplicate district × band rows, for example from a bad join or group-by |
 | `assert_host_concentration_shares_sum_to_100` | Percentages that don't add up per district (tolerance 0.05 for rounding) |
 | `assert_host_concentration_matches_staging` | Listings lost or double-counted between staging and the mart |
+| `assert_registration_coverage_unique_grain` | Duplicate district × license type rows |
+| `assert_registration_coverage_shares_sum_to_100` | License type percentages that don't add up per district (tolerance 0.05 for rounding) |
+| `assert_registration_coverage_matches_staging` | Listings lost or double-counted between staging and the mart |
+| `assert_marts_district_totals_match` | The two marts disagreeing on a district's total listings, or a district present in only one of them |
 
 ---
 
@@ -175,7 +179,7 @@ requirements-dev.txt             optional exploration tools (JupyterLab, pandas)
 - [x] Raw ingestion with load metadata
 - [x] `stg_listings` with derived host size band and license type
 - [x] `mart_host_concentration` with generic and singular tests
-- [ ] `mart_registration_coverage`: add YAML documentation and tests
+- [x] `mart_registration_coverage` with generic and singular tests
 - [ ] Stage `reviews` (`stg_reviews`) to add an activity signal (recently reviewed vs. dormant listings)
 - [ ] CI with GitHub Actions: run `dbt build` on every pull request
 - [ ] Load several snapshots to track coverage over time (incremental models or snapshots)
