@@ -37,3 +37,53 @@ models:
           The bands of one district add up to 100, within rounding.
         data_tests:
           - not_null
+
+  - name: mart_registration_coverage
+    description: >
+      One row per district and license type. Shows what share of each
+      district's listings has each license type, including a valid-format
+      registration number. Built from stg_listings (scrape 2026-09-19).
+    columns:
+      - name: district
+        description: Berlin district (Bezirk) that the listings in this row belong to.
+        data_tests:
+          - not_null
+
+      - name: license_type
+        description: >
+          What the listing's license field contains: missing, exempt,
+          registration number, legal entity, private individual or other.
+          Classified in stg_listings (see its rules). "registration number"
+          means the value matches the Berlin format; it is not checked
+          against the official register.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  [
+                    "missing",
+                    "exempt",
+                    "registration number",
+                    "legal entity",
+                    "private individual",
+                    "other",
+                  ]
+
+      - name: listings
+        description: Number of listings in this district that have this license type.
+        data_tests:
+          - not_null
+
+      - name: district_listings
+        description: Total number of listings in this district, across all license types. Same value on every row of a district.
+        data_tests:
+          - not_null
+
+      - name: share_of_district
+        description: >
+          Percentage of the district's listings that have this license type
+          (listings / district_listings x 100), rounded to 2 decimals.
+          The license types of one district add up to 100, within rounding.
+        data_tests:
+          - not_null
