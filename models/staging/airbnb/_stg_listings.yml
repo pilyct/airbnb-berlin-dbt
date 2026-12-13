@@ -1,11 +1,12 @@
 models:
   - name: stg_listings
-    description: Staged listings data from Airbnb in Berlin. One row per listing.
+    description: Staged listings data from Airbnb in Berlin. One row per listing per scrape (listing_id, scrape_date). Scrapes in excluded_scrape_dates are left out.
     columns:
       - name: listing_id
-        description: Primary key for listings
+        description: >
+          Airbnb's id for the listing. Not unique on its own: a listing appears
+          once per scrape. Unique together with scrape_date.
         data_tests:
-          - unique
           - not_null
 
       - name: host_id
@@ -44,7 +45,7 @@ models:
         description: >
           Date this listing's page was actually scraped. One Inside Airbnb
           release can span several days (the 2026-09-19 release covers
-          2026-09-19 and 2026-09-20), so this can differ from the release date.
+          2026-09-19 and 2026-09-20), so this can differ from the scrape date.
         data_tests:
           - not_null
 
@@ -79,3 +80,8 @@ models:
                     "private individual",
                     "other",
                   ]
+
+      - name: scrape_date
+        description: The release label of the scrape, from the folder name.
+        data_tests:
+          - not_null

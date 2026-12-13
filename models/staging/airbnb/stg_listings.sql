@@ -4,6 +4,7 @@ select
         calculated_host_listings_count::int as host_listing_count,
         neighbourhood_group_cleansed as district,
         last_scraped::date as scraped_date,
+        _scrape_date as scrape_date,
 
         case 
             when calculated_host_listings_count::int = 1 then '1'

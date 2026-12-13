@@ -1,8 +1,11 @@
 models:
   - name: stg_reviews
     description: >
-      Staged Airbnb reviews for Berlin, cast to real types. The grain is one row
-      per (listing_id, review_id). The same review_id can appear on several
+      Staged Airbnb reviews for Berlin, cast to real types, from all included
+      scrapes. Each scrape's reviews file repeats every older review, so each
+      review is kept once, from the first scrape that contained it. Reviews
+      deleted later are therefore kept. The grain is one row per
+      (listing_id, review_id). The same review_id can appear on several
       listings of the same host, so neither column is unique on its own.
       reviewer_name and comments are left out on purpose: they are free text
       written by private individuals.
@@ -13,10 +16,15 @@ models:
           stg_listings.listing_id. Part of the grain together with review_id.
         data_tests:
           - not_null
+          # Warn, not error: listing 1630459903340630206 has 3 reviews in the
+          # 2026-06-26 reviews file but is in no listings file of any scrape
+          # (an inconsistency in the source). See README > Data notes.
           - relationships:
               arguments:
                 to: ref('stg_listings')
                 field: listing_id
+              config:
+                severity: warn
 
       - name: review_id
         description: >
@@ -28,8 +36,8 @@ models:
 
       - name: review_date
         description: >
-          Date the review was posted. Never later than the date its listing was
-          scraped (see stg_listings.scraped_date).
+          Date the review was posted. Never later than the latest date its
+          listing was scraped (see stg_listings.scraped_date).
         data_tests:
           - not_null
 
@@ -37,5 +45,13 @@ models:
         description: >
           Opaque Airbnb id of the guest who wrote the review. Not linked to any
           name in this project.
+        data_tests:
+          - not_null
+
+      - name: first_seen_scrape_date
+        description: >
+          The first included scrape whose reviews file contained this review.
+          Reviews first seen in a later scrape were posted (or became visible)
+          between that scrape and the one before it.
         data_tests:
           - not_null
