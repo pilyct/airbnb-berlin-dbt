@@ -16,6 +16,11 @@ vars:
   # before its scraped_date. See README > Modelling decisions.
   active_review_window_days: 365
 
+  # Scrapes loaded into raw but left out of staging and everything after it.
+  # 2026-03-28: incomplete at the source (5,856 listings, against 12,000-14,500
+  # in the other scrapes, all scraped in a single day). See README > Data notes.
+  excluded_scrape_dates: ["2026-03-28"]
+
 clean-targets:
   - target
   - dbt_packages

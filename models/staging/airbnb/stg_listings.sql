@@ -26,3 +26,6 @@ select
         end as license_type
 
 from {{ source('airbnb', 'listings') }}
+
+-- Leave out scrapes listed in the excluded_scrape_dates variable (dbt_project.yml).
+where not list_contains({{ var('excluded_scrape_dates', []) }}, _scrape_date::varchar)
