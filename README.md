@@ -121,6 +121,10 @@ flowchart LR
 - **Strict format rule:** a value counts as a registration number only if the _whole_ value matches the Berlin format `NN/A/AA/NNNNNN-NN` (anchored regex, case-insensitive). This rejects typos such as `01-Z-NA-OO4O70-15` and all-digit placeholders such as `12/3/45/678910-11` (both go to `other`).
 - **Classification order is explicit:** missing → exempt → registration number → legal entity → private individual → other. The first match wins, so every listing lands in exactly one category.
 - **Privacy by design:** the raw `license` text is read in staging to classify it but is **never selected**, because it can contain names of private individuals.
+- **Listing activity:** each listing gets one `activity_status`, measured from its own `scraped_date`. Checked in this order: `no reviews` (the listing has never been reviewed), `active` (last review 365 days or less before `scraped_date`), `inactive` (last review more than 365 days before). The window is the dbt variable `active_review_window_days` in `dbt_project.yml`.
+  - **Why 365 days:** most listings are clearly on one side. 47% had a review in the last 90 days, while 20% have had none for 2+ years and 18% have none at all. Only about 10% fall between 91 and 365 days, so the exact threshold moves the result little. A full year also keeps seasonal lets (for example summer-only flats) from being marked inactive, and it matches Inside Airbnb's own "last twelve months" review columns.
+  - **Resulting split:** about 56% active, 26% inactive, 18% no reviews.
+  - **Reviews are a proxy for bookings.** A listing can be booked without getting a review, so `inactive` means "no sign of activity", not "certainly not rented".
 
 ---
 
@@ -130,6 +134,7 @@ flowchart LR
 - **Edge case:** 4 listings (2 `legal entity`, 2 `private individual`) contain a registration-format number _inside_ template text. They are counted as not valid because the rule needs the whole value to be the number. That is too few to visibly move any district share.
 - **Host counts were checked:** `calculated_host_listings_count` matches the number of rows per `host_id` for every host (0 mismatches), so it counts Berlin listings only and is safe to use for the size bands.
 - **Single snapshot:** all numbers come from the 2026-09-19 scrape, so this is a point-in-time picture, not a trend.
+- **One scrape spans two days:** 2026-09-19 is the release label, but the scraper read listing pages over two days. 436 listings were scraped on 2026-09-19 and 11,940 on 2026-09-20 (`last_scraped`). So 14 reviews are dated 2026-09-20, one day after the label. They are valid: each was posted before its own listing page was scraped. Date checks compare each review with its own listing's `scraped_date`, not with the release date.
 
 ---
 

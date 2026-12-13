@@ -11,6 +11,11 @@ seed-paths: ["seeds"]
 macro-paths: ["macros"]
 snapshot-paths: ["snapshots"]
 
+vars:
+  # A listing is "active" if its last review is at most this many days
+  # before its scraped_date. See README > Modelling decisions.
+  active_review_window_days: 365
+
 clean-targets:
   - target
   - dbt_packages
