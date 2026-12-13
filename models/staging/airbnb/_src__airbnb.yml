@@ -9,8 +9,21 @@ sources:
     schema: raw
     tables:
       - name: listings
-        description: "Detailed listings file (listings.csv.gz). Grain: TODO, you define it in milestone 1."
+        description: >
+          Detailed listings file (listings.csv.gz).
+          Grain: one row per listing active on the scrape date; `id` is unique
+          and never null.
       - name: reviews
-        description: "Detailed reviews file (reviews.csv.gz). Grain: TODO, you define it in milestone 1."
+        description: >
+          Detailed reviews file (reviews.csv.gz).
+          Grain: one row per review per listing; (`listing_id`, `id`) is unique.
+          `id` alone is NOT unique: a review can appear on several listings of
+          the same host, with the same date and reviewer each time.
+          `reviewer_name` and `comments` are free text written by private
+          individuals and must not be selected in staging.
       - name: neighbourhoods
-        description: "Neighbourhood to neighbourhood group mapping (neighbourhoods.csv)."
+        description: >
+          Neighbourhood to neighbourhood group mapping (neighbourhoods.csv).
+          Grain: one row per neighbourhood; `neighbourhood_group` is the
+          district (Bezirk). The file also contains one fully empty row,
+          which staging must filter out.
