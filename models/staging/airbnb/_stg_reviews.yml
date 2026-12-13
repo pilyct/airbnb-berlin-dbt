@@ -1,0 +1,41 @@
+models:
+  - name: stg_reviews
+    description: >
+      Staged Airbnb reviews for Berlin, cast to real types. The grain is one row
+      per (listing_id, review_id). The same review_id can appear on several
+      listings of the same host, so neither column is unique on its own.
+      reviewer_name and comments are left out on purpose: they are free text
+      written by private individuals.
+    columns:
+      - name: listing_id
+        description: >
+          The listing the review appears on. Foreign key to
+          stg_listings.listing_id. Part of the grain together with review_id.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_listings')
+                field: listing_id
+
+      - name: review_id
+        description: >
+          Airbnb's id for the review. Not unique on its own: a review shared
+          across several listings of one host keeps the same id on each.
+          Don't count distinct review_id across listings to measure host activity.
+        data_tests:
+          - not_null
+
+      - name: review_date
+        description: >
+          Date the review was posted. Never later than the date its listing was
+          scraped (see stg_listings.scraped_date).
+        data_tests:
+          - not_null
+
+      - name: reviewer_id
+        description: >
+          Opaque Airbnb id of the guest who wrote the review. Not linked to any
+          name in this project.
+        data_tests:
+          - not_null
