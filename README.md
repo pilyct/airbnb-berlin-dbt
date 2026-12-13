@@ -133,6 +133,7 @@ flowchart LR
 - **A format check is not a verification.** `registration number` means the value _looks_ like a Berlin registration number. It is not checked against the official register.
 - **Edge case:** 4 listings (2 `legal entity`, 2 `private individual`) contain a registration-format number _inside_ template text. They are counted as not valid because the rule needs the whole value to be the number. That is too few to visibly move any district share.
 - **Host counts were checked:** `calculated_host_listings_count` matches the number of rows per `host_id` for every host (0 mismatches), so it counts Berlin listings only and is safe to use for the size bands.
+- **Review counts were checked:** the review count and last review date computed from the reviews file match Inside Airbnb's own `number_of_reviews` and `last_review` in the listings file for all 12,376 listings (0 mismatches). A singular test keeps checking this on every build.
 - **Single snapshot:** all numbers come from the 2026-09-19 scrape, so this is a point-in-time picture, not a trend.
 - **One scrape spans two days:** 2026-09-19 is the release label, but the scraper read listing pages over two days. 436 listings were scraped on 2026-09-19 and 11,940 on 2026-09-20 (`last_scraped`). So 14 reviews are dated 2026-09-20, one day after the label. They are valid: each was posted before its own listing page was scraped. Date checks compare each review with its own listing's `scraped_date`, not with the release date.
 

@@ -1,0 +1,49 @@
+models:
+  - name: int_listing_activity
+    description: >
+      Review activity per listing. One row per listing in stg_listings.
+      Starts from stg_listings and left joins the reviews, so listings that
+      have never been reviewed are kept (with review_count 0).
+      The activity rule is explained in README > Modelling decisions.
+    columns:
+      - name: listing_id
+        description: Primary key. One row per listing in stg_listings.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: scraped_date
+        description: >
+          Date this listing's page was scraped (from stg_listings).
+          Reference date for days_since_last_review.
+        data_tests:
+          - not_null
+
+      - name: last_review_date
+        description: >
+          Date of the most recent review on this listing.
+          Null if the listing has no reviews.
+
+      - name: review_count
+        description: Number of reviews on this listing. 0 if it has none.
+        data_tests:
+          - not_null
+
+      - name: days_since_last_review
+        description: >
+          scraped_date minus last_review_date, in days.
+          Null if the listing has no reviews.
+
+      - name: activity_status
+        description: >
+          Activity of the listing, based on its reviews. Checked in this order,
+          the first match wins: "no reviews" (never reviewed), "active" (last
+          review at most active_review_window_days, default 365, before
+          scraped_date), "inactive" (last review older than that).
+          Reviews are a proxy for bookings: "inactive" means no sign of
+          activity, not that the listing is certainly not rented.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["active", "inactive", "no reviews"]
