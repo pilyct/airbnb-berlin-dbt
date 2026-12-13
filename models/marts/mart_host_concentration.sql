@@ -1,9 +1,18 @@
 with stg as (
-    select * from {{ ref('stg_listings') }}
+    select 
+        l.*,
+        r.activity_status
+    from {{ ref('stg_listings') }} as l
+    left join {{ ref('int_listing_activity')}} as r
+        on l.listing_id = r.listing_id
 ),
 
 by_band as (
-    select district, host_size_band, count(*) as listings
+    select 
+        district, 
+        host_size_band, 
+        count(*) as listings,
+        count(*) filter (where activity_status = 'active') as active_listings
     from stg
     group by 1, 2
 ),
@@ -13,7 +22,9 @@ shares_with_totals as (
         district,
         host_size_band,
         listings,
-        sum(listings) over (partition by district) as district_listings
+        sum(listings) over (partition by district) as district_listings,
+        active_listings,
+        sum(active_listings) over (partition by district) as district_active_listings
     from by_band
 )
 
@@ -22,5 +33,8 @@ select
     host_size_band,
     listings,
     district_listings,
-    round(100.00 * listings / district_listings, 2) as share_of_district
+    round(100.00 * listings / district_listings, 2) as share_of_district,
+    active_listings,
+    district_active_listings,
+    round(100.00 * active_listings / nullif(district_active_listings, 0), 2) as share_of_district_active
 from shares_with_totals

@@ -3,7 +3,7 @@ models:
     description: >
       One row per district and host size band. Shows how Berlin's listings in
       each district are spread across host sizes, as a percentage of that
-      district's listings. Built from stg_listings (scrape 2026-09-19).
+      district's listings. Built from stg_listings and int_listing_activity (scrape 2026-09-19).
     columns:
       - name: district
         description: Berlin district (Bezirk) that the listings in this row belong to.
@@ -38,11 +38,26 @@ models:
         data_tests:
           - not_null
 
+      - name: active_listings
+        description: Listings in this row whose activity_status is active (see int_listing_activity).
+        data_tests:
+          - not_null
+
+      - name: district_active_listings
+        description: Active listings in the district. Same value on every row of a district.
+        data_tests:
+          - not_null
+
+      - name: share_of_district_active
+        description: active_listings / district_active_listings x 100, rounded to 2 decimals. The rows of one district add up to 100, within rounding.
+        data_tests:
+          - not_null
+
   - name: mart_registration_coverage
     description: >
       One row per district and license type. Shows what share of each
       district's listings has each license type, including a valid-format
-      registration number. Built from stg_listings (scrape 2026-09-19).
+      registration number. Built from stg_listings and int_listing_activity (scrape 2026-09-19).
     columns:
       - name: district
         description: Berlin district (Bezirk) that the listings in this row belong to.
@@ -85,5 +100,20 @@ models:
           Percentage of the district's listings that have this license type
           (listings / district_listings x 100), rounded to 2 decimals.
           The license types of one district add up to 100, within rounding.
+        data_tests:
+          - not_null
+
+      - name: active_listings
+        description: Listings in this row whose activity_status is active (see int_listing_activity).
+        data_tests:
+          - not_null
+
+      - name: district_active_listings
+        description: Active listings in the district. Same value on every row of a district.
+        data_tests:
+          - not_null
+
+      - name: share_of_district_active
+        description: active_listings / district_active_listings x 100, rounded to 2 decimals. The rows of one district add up to 100, within rounding.
         data_tests:
           - not_null
