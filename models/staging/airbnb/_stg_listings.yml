@@ -40,6 +40,14 @@ models:
                     "Neukölln",
                   ]
 
+      - name: scraped_date
+        description: >
+          Date this listing's page was actually scraped. One Inside Airbnb
+          release can span several days (the 2026-09-19 release covers
+          2026-09-19 and 2026-09-20), so this can differ from the release date.
+        data_tests:
+          - not_null
+
       - name: host_size_band
         description: Band of the host's listing count (1, 2-4, 5-9, 10+)
         data_tests:
