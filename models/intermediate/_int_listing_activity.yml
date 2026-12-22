@@ -1,46 +1,60 @@
 models:
   - name: int_listing_activity
     description: >
-      Review activity per listing. One row per listing in stg_listings.
-      Starts from stg_listings and left joins the reviews, so listings that
-      have never been reviewed are kept (with review_count 0).
+      Review activity per listing per scrape. One row per (listing_id,
+      scrape_date), the same rows as stg_listings. Each scrape counts only
+      reviews dated on or before that listing's scraped_date. Starts from
+      stg_listings and left joins the reviews, so listings that have never
+      been reviewed are kept (with review_count 0).
       The activity rule is explained in README > Modelling decisions.
     columns:
       - name: listing_id
-        description: Primary key. One row per listing in stg_listings.
+        description: >
+          Airbnb's id for the listing. Not unique on its own: a listing
+          appears once per scrape. Unique together with scrape_date.
         data_tests:
-          - unique
+          - not_null
+
+      - name: scrape_date
+        description: The release label of the scrape (from stg_listings).
+        data_tests:
           - not_null
 
       - name: scraped_date
         description: >
-          Date this listing's page was scraped (from stg_listings).
-          Reference date for days_since_last_review.
+          Date this listing's page was scraped in this scrape (from
+          stg_listings). Reference date for the review counts and
+          days_since_last_review.
         data_tests:
           - not_null
 
       - name: last_review_date
         description: >
-          Date of the most recent review on this listing.
-          Null if the listing has no reviews.
+          Date of the most recent review on this listing, as of scraped_date.
+          Null if the listing had no reviews by then.
 
       - name: review_count
-        description: Number of reviews on this listing. 0 if it has none.
+        description: >
+          Number of reviews on this listing dated on or before scraped_date.
+          0 if it had none. Can be higher than Inside Airbnb's own
+          number_of_reviews for that scrape, because reviews deleted later and
+          reviews published late are counted too.
         data_tests:
           - not_null
 
       - name: days_since_last_review
         description: >
           scraped_date minus last_review_date, in days.
-          Null if the listing has no reviews.
+          Null if the listing had no reviews by then.
 
       - name: activity_status
         description: >
-          Activity of the listing, based on its reviews. Checked in this order,
-          the first match wins: "no reviews" (never reviewed), "active" (last
-          review at most active_review_window_days, default 365, before
-          scraped_date), "inactive" (last review older than that).
-          Reviews are a proxy for bookings: "inactive" means no sign of
+          Activity of the listing at this scrape, based on its reviews.
+          Checked in this order, the first match wins: "no reviews" (no
+          review by scraped_date), "active" (last review at most
+          active_review_window_days, default 365, before scraped_date),
+          "inactive" (last review older than that).
+          Reviews stand in for bookings: "inactive" means no sign of
           activity, not that the listing is certainly not rented.
         data_tests:
           - not_null

@@ -4,16 +4,17 @@
 -- district the other lacks.
 
 with coverage as (
-    select distinct district, district_listings, district_active_listings
+    select distinct scrape_date, district, district_listings, district_active_listings
     from {{ ref('mart_registration_coverage') }}
 ),
 
 concentration as (
-    select distinct district, district_listings, district_active_listings
+    select distinct scrape_date, district, district_listings, district_active_listings
     from {{ ref('mart_host_concentration') }}
 )
 
 select
+    coalesce(c.scrape_date, h.scrape_date) as scrape_date,
     coalesce(c.district, h.district) as district,
     c.district_listings as coverage_listings,
     h.district_listings as concentration_listings,
@@ -21,6 +22,7 @@ select
     h.district_active_listings as concentration_active_listings
 from coverage as c
 full outer join concentration as h
-    on c.district = h.district
+    on c.scrape_date = h.scrape_date
+    and c.district = h.district
 where c.district_listings is distinct from h.district_listings
     or c.district_active_listings is distinct from h.district_active_listings

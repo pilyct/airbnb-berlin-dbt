@@ -5,30 +5,34 @@ with stg as (
     from {{ ref('stg_listings') }} as l
     left join {{ ref('int_listing_activity')}} as r
         on l.listing_id = r.listing_id
+        and l.scrape_date = r.scrape_date
 ),
 
 by_district as (
     select 
+        scrape_date,
         district, 
         license_type, 
         count(*) as listings,
         count(*) filter (where activity_status = 'active') as active_listings
     from stg
-    group by 1, 2
+    group by 1, 2, 3
 ),
 
 shares_with_totals as (
     select
+        scrape_date,
         district,
         license_type,
         listings,
-        sum(listings) over (partition by district) as district_listings,
+        sum(listings) over (partition by scrape_date, district) as district_listings,
         active_listings,
-        sum(active_listings) over (partition by district) as district_active_listings
+        sum(active_listings) over (partition by scrape_date, district) as district_active_listings
     from by_district
 )
 
 select
+    scrape_date,
     district,
     license_type,
     listings,
