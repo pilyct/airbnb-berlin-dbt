@@ -1,10 +1,19 @@
 models:
   - name: mart_host_concentration
     description: >
-      One row per district and host size band. Shows how Berlin's listings in
-      each district are spread across host sizes, as a percentage of that
-      district's listings. Built from stg_listings and int_listing_activity (scrape 2026-09-19).
+      One row per scrape, district and host size band. Shows how Berlin's
+      listings in each district are spread across host sizes, as a percentage
+      of that district's listings in the same scrape. Built from stg_listings
+      and int_listing_activity.
     columns:
+      - name: scrape_date
+        description: >
+          The release label of the scrape (from stg_listings). Compare rows
+          across scrape_date to see change over time. Do not sum listings
+          across scrapes: the same listing can appear in several.
+        data_tests:
+          - not_null
+
       - name: district
         description: Berlin district (Bezirk) that the listings in this row belong to.
         data_tests:
@@ -26,7 +35,7 @@ models:
           - not_null
 
       - name: district_listings
-        description: Total number of listings in this district, across all host size bands. Same value on every row of a district.
+        description: Total number of listings in this district in this scrape, across all host size bands. Same value on every row of a district within a scrape.
         data_tests:
           - not_null
 
@@ -44,7 +53,7 @@ models:
           - not_null
 
       - name: district_active_listings
-        description: Active listings in the district. Same value on every row of a district.
+        description: Active listings in the district in this scrape. Same value on every row of a district within a scrape.
         data_tests:
           - not_null
 
@@ -55,10 +64,19 @@ models:
 
   - name: mart_registration_coverage
     description: >
-      One row per district and license type. Shows what share of each
-      district's listings has each license type, including a valid-format
-      registration number. Built from stg_listings and int_listing_activity (scrape 2026-09-19).
+      One row per scrape, district and license type. Shows what share of each
+      district's listings has each license type in a scrape, including a
+      valid-format registration number. Built from stg_listings and
+      int_listing_activity.
     columns:
+      - name: scrape_date
+        description: >
+          The release label of the scrape (from stg_listings). Compare rows
+          across scrape_date to see change over time. Do not sum listings
+          across scrapes: the same listing can appear in several.
+        data_tests:
+          - not_null
+
       - name: district
         description: Berlin district (Bezirk) that the listings in this row belong to.
         data_tests:
@@ -91,7 +109,7 @@ models:
           - not_null
 
       - name: district_listings
-        description: Total number of listings in this district, across all license types. Same value on every row of a district.
+        description: Total number of listings in this district in this scrape, across all license types. Same value on every row of a district within a scrape.
         data_tests:
           - not_null
 
@@ -109,7 +127,7 @@ models:
           - not_null
 
       - name: district_active_listings
-        description: Active listings in the district. Same value on every row of a district.
+        description: Active listings in the district in this scrape. Same value on every row of a district within a scrape.
         data_tests:
           - not_null
 
