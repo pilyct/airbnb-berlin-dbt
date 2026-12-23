@@ -9,6 +9,8 @@ An end-to-end analytics engineering project built on public data from [Inside Ai
 
 > **Status:** complete. Ingestion, staging, the review-based activity layer and both marts cover three scrapes, and are documented and tested. See [Roadmap](#roadmap).
 
+**Tableau Dashboard:** [Link to dashboard in Tableau Public](https://public.tableau.com/views/InsideAirbnb-Berlin/Dashboard?:language=en-US&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link)
+
 ## TL;DR
 
 - **What:** a dbt project that loads three scrapes of Berlin Airbnb data into DuckDB (12,400 to 14,500 listings each, plus about 789,000 distinct reviews), cleans them in a staging layer, derives a review-based activity status per listing and scrape, and aggregates them into business-facing marts by scrape and district.
